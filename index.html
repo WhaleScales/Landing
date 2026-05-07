@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhaleScale — Геймификация роста IT-команд</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Onest:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0b14;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f2f0fa;
+  --muted: #7c7a90;
+  --accent-purple: #9b6dff;
+  --accent-green: #3dffa0;
+  --accent-purple-dim: rgba(155,109,255,0.15);
+  --accent-green-dim: rgba(61,255,160,0.12);
+  --glow-purple: rgba(155,109,255,0.3);
+  --glow-green: rgba(61,255,160,0.25);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Onest', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* NOISE */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(13,11,20,0.95), transparent);
+  backdrop-filter: blur(12px);
+}
+
+.nav-logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.nav-logo span { color: var(--accent-green); }
+
+.nav-links { display: flex; gap: 36px; }
+.nav-links a {
+  font-size: 13px; color: var(--muted); text-decoration: none;
+  letter-spacing: 0.02em; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  font-family: 'Onest', sans-serif;
+  font-size: 13px; font-weight: 500;
+  background: var(--accent-purple);
+  color: #fff; border: none; cursor: pointer;
+  padding: 10px 22px; border-radius: 100px;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.nav-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center;
+  padding: 120px 40px 80px;
+  position: relative; overflow: hidden;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+.orb1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(155,109,255,0.18) 0%, transparent 70%); top: -100px; left: -150px; }
+.orb2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(61,255,160,0.12) 0%, transparent 70%); bottom: -100px; right: -100px; }
+.orb3 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(155,109,255,0.1) 0%, transparent 70%); top: 40%; right: 10%; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent-green);
+  border: 1px solid rgba(61,255,160,0.25);
+  background: var(--accent-green-dim);
+  padding: 7px 16px; border-radius: 100px;
+  margin-bottom: 36px;
+  animation: fadeUp 0.8s ease both;
+}
+
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); animation: pulse 2s ease-in-out infinite; }
+
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(42px, 6.5vw, 88px);
+  font-weight: 900;
+  line-height: 0.93;
+  letter-spacing: -0.03em;
+  margin-bottom: 28px;
+  animation: fadeUp 0.8s 0.1s ease both;
+}
+
+h1 .line2 { color: var(--accent-purple); display: block; }
+h1 .line3 { color: var(--muted); font-weight: 300; display: block; }
+
+.hero-sub {
+  font-size: 17px; color: var(--muted); max-width: 540px;
+  line-height: 1.75; margin-bottom: 48px;
+  animation: fadeUp 0.8s 0.2s ease both;
+}
+
+.hero-actions {
+  display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 72px;
+  animation: fadeUp 0.8s 0.3s ease both;
+}
+
+.btn-primary {
+  font-family: 'Onest', sans-serif; font-size: 15px; font-weight: 500;
+  background: var(--accent-purple); color: #fff;
+  border: none; cursor: pointer; padding: 16px 36px; border-radius: 100px;
+  transition: transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 0 40px rgba(155,109,255,0.35);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 60px rgba(155,109,255,0.5); }
+
+.btn-secondary {
+  font-family: 'Onest', sans-serif; font-size: 15px; font-weight: 400;
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border2); cursor: pointer; padding: 16px 36px; border-radius: 100px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-secondary:hover { border-color: rgba(255,255,255,0.3); background: var(--surface); }
+
+/* PHONE MOCKUP */
+.phone-wrap {
+  position: relative; width: 280px; margin: 0 auto;
+  animation: fadeUp 0.8s 0.4s ease both;
+}
+
+.phone {
+  width: 280px; height: 560px;
+  background: linear-gradient(160deg, #1a1428 0%, #0f0d1a 100%);
+  border-radius: 40px;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 40px 80px rgba(0,0,0,0.6), 0 0 60px var(--glow-purple);
+  overflow: hidden; position: relative;
+  padding: 24px 16px 16px;
+}
+
+.phone::before {
+  content: '';
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 80px; height: 20px;
+  background: #0d0b14; border-radius: 0 0 12px 12px;
+  z-index: 10;
+}
+
+.phone-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px; font-size: 12px; font-weight: 500;
+}
+
+.phone-brand {
+  font-family: 'Unbounded', sans-serif; font-size: 10px; font-weight: 600;
+  color: var(--accent-green);
+}
+
+.phone-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-purple), #6b3fe0);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+}
+
+/* XP RING */
+.xp-ring-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  margin-bottom: 16px;
+}
+
+.xp-ring {
+  position: relative; width: 140px; height: 140px; margin-bottom: 10px;
+}
+
+.xp-ring svg { transform: rotate(-90deg); }
+
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 8; }
+.ring-fill {
+  fill: none; stroke: var(--accent-green);
+  stroke-width: 8; stroke-linecap: round;
+  stroke-dasharray: 376;
+  stroke-dashoffset: 316;
+  filter: drop-shadow(0 0 6px var(--accent-green));
+  transition: stroke-dashoffset 1.5s cubic-bezier(0.16,1,0.3,1);
+}
+
+.ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+
+.ring-label { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2px; }
+.ring-grade { font-family: 'Unbounded', sans-serif; font-size: 20px; font-weight: 700; }
+.ring-xp { font-size: 13px; color: var(--accent-green); font-weight: 500; }
+
+.xp-progress-label {
+  font-size: 11px; color: var(--muted);
+  background: rgba(255,255,255,0.06);
+  padding: 5px 12px; border-radius: 100px;
+}
+
+.xp-progress-label span { color: var(--text); font-weight: 500; }
+
+/* PHONE TASKS */
+.phone-section-title {
+  font-size: 13px; font-weight: 500; color: var(--text);
+  margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+}
+.phone-section-title a { font-size: 11px; color: var(--accent-green); font-weight: 400; }
+
+.task-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.task-left { flex: 1; }
+.task-tag { font-size: 8px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+.task-name { font-size: 12px; color: var(--text); font-weight: 400; margin-bottom: 3px; }
+.task-deadline { font-size: 10px; }
+.task-deadline.urgent { color: #ff6b6b; }
+.task-deadline.ok { color: var(--muted); }
+.task-xp { font-size: 12px; font-weight: 500; color: var(--accent-green); flex-shrink: 0; margin-left: 8px; }
+
+.phone-glow {
+  position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 60px;
+  background: radial-gradient(ellipse, rgba(155,109,255,0.4) 0%, transparent 70%);
+  filter: blur(20px); pointer-events: none;
+}
+
+/* STATS STRIP */
+.stats {
+  padding: 32px 60px;
+  display: flex; justify-content: center; gap: 80px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 36px; font-weight: 700;
+  background: linear-gradient(135deg, var(--text), var(--muted));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.1; margin-bottom: 6px;
+}
+.stat-num .accent { -webkit-text-fill-color: var(--accent-green); }
+.stat-label { font-size: 13px; color: var(--muted); }
+
+/* SECTION */
+.section { padding: 100px 60px; max-width: 1200px; margin: 0 auto; }
+
+.section-eyebrow {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent-purple); margin-bottom: 16px;
+}
+
+h2 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 700; letter-spacing: -0.02em;
+  line-height: 1.1; margin-bottom: 20px;
+}
+
+.section-sub {
+  font-size: 16px; color: var(--muted); max-width: 500px;
+  line-height: 1.75; margin-bottom: 56px;
+}
+
+/* HOW IT WORKS */
+.how-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  background: var(--border); border-radius: 20px; overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.how-card {
+  background: var(--bg);
+  padding: 40px 32px;
+  position: relative; overflow: hidden;
+  transition: background 0.3s;
+}
+.how-card:hover { background: #110f1c; }
+
+.how-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 72px; font-weight: 900;
+  opacity: 0.04; position: absolute;
+  top: 16px; right: 20px; line-height: 1;
+  color: var(--accent-purple);
+}
+
+.how-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 20px;
+}
+
+.ic-purple { background: var(--accent-purple-dim); }
+.ic-green  { background: var(--accent-green-dim); }
+.ic-mixed  { background: linear-gradient(135deg, var(--accent-purple-dim), var(--accent-green-dim)); }
+
+.how-title { font-size: 17px; font-weight: 500; margin-bottom: 10px; }
+.how-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+/* FEATURES */
+.features-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  background: var(--border); border-radius: 20px; overflow: hidden;
+}
+
+.feat-card {
+  background: var(--bg); padding: 36px;
+  position: relative; overflow: hidden;
+  transition: background 0.3s;
+}
+.feat-card:hover { background: #110f1c; }
+.feat-card.wide { grid-column: span 2; }
+
+.feat-icon {
+  font-size: 28px; margin-bottom: 16px; display: block;
+}
+
+.feat-title { font-size: 18px; font-weight: 500; margin-bottom: 10px; }
+.feat-desc { font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 420px; }
+
+.feat-glow {
+  position: absolute; bottom: -40px; right: -40px;
+  width: 160px; height: 160px; border-radius: 50%;
+  pointer-events: none;
+}
+
+/* XP FORMULA VISUAL */
+.formula-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px; padding: 40px;
+  margin-bottom: 2px;
+}
+
+.formula-title { font-size: 14px; color: var(--muted); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.formula-eq {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(13px, 2vw, 18px);
+  line-height: 2; color: var(--text);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+
+.var { color: var(--accent-purple); }
+.op  { color: var(--muted); font-size: 0.9em; }
+.val { color: var(--accent-green); }
+
+.formula-example {
+  margin-top: 24px; padding: 16px 20px;
+  background: rgba(255,255,255,0.03); border-radius: 12px;
+  font-size: 14px; color: var(--muted); line-height: 1.8;
+}
+.formula-example strong { color: var(--accent-green); font-weight: 500; }
+
+/* PRICING */
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+
+.price-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.3s, transform 0.2s;
+}
+
+.price-card:hover { border-color: var(--border2); transform: translateY(-4px); }
+
+.price-card.featured {
+  border-color: rgba(155,109,255,0.4);
+  background: linear-gradient(160deg, rgba(155,109,255,0.08), var(--surface));
+  box-shadow: 0 0 40px rgba(155,109,255,0.1);
+}
+
+.price-rec {
+  font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent-purple); background: var(--accent-purple-dim);
+  border: 1px solid rgba(155,109,255,0.3);
+  padding: 4px 12px; border-radius: 100px;
+  display: inline-block; margin-bottom: 16px;
+}
+
+.price-tier {
+  font-family: 'Unbounded', sans-serif; font-size: 13px; font-weight: 600;
+  margin-bottom: 4px;
+}
+.price-who { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+.price-amount {
+  font-family: 'Unbounded', sans-serif; font-size: 32px; font-weight: 700;
+  margin-bottom: 4px; line-height: 1;
+}
+.price-seat { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+
+.price-divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+.price-feature { display: flex; gap: 10px; font-size: 13px; color: var(--muted); padding: 5px 0; align-items: flex-start; }
+.price-feature::before { content: '✓'; color: var(--accent-green); font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+.price-feature.dim::before { content: '·'; color: var(--muted); }
+.price-feature.dim { opacity: 0.5; }
+
+.price-btn {
+  width: 100%; margin-top: 24px;
+  font-family: 'Onest', sans-serif; font-size: 14px; font-weight: 500;
+  padding: 14px; border-radius: 12px; border: none; cursor: pointer;
+  transition: opacity 0.2s;
+}
+.price-btn.primary { background: var(--accent-purple); color: #fff; }
+.price-btn.secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+.price-btn:hover { opacity: 0.8; }
+
+/* TESTIMONIALS */
+.testi-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+
+.testi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px;
+}
+
+.testi-text { font-size: 14px; color: var(--text); line-height: 1.75; margin-bottom: 20px; }
+.testi-name { font-size: 13px; font-weight: 500; }
+.testi-role { font-size: 12px; color: var(--muted); }
+
+/* BRANDS */
+.brands {
+  padding: 60px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+.brands-label { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 40px; }
+
+.brands-row {
+  display: flex; justify-content: center; align-items: center; gap: 60px; flex-wrap: wrap;
+}
+
+.brand-name {
+  font-family: 'Unbounded', sans-serif; font-size: 14px; font-weight: 600;
+  color: rgba(255,255,255,0.2); letter-spacing: -0.01em;
+  transition: color 0.2s;
+}
+.brand-name:hover { color: rgba(255,255,255,0.5); }
+.brand-name .suf { font-weight: 300; }
+
+/* CTA SECTION */
+.cta-section {
+  padding: 120px 60px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+
+.cta-orb {
+  position: absolute; border-radius: 50%; filter: blur(100px); pointer-events: none;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(155,109,255,0.2) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+
+.cta-section h2 { max-width: 600px; margin: 0 auto 20px; }
+.cta-section .section-sub { margin: 0 auto 40px; text-align: center; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 60px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.footer-logo {
+  font-family: 'Unbounded', sans-serif; font-size: 14px; font-weight: 700;
+}
+.footer-logo span { color: var(--accent-green); }
+
+.footer-links { display: flex; gap: 28px; }
+.footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--text); }
+
+.footer-copy { font-size: 12px; color: var(--muted); }
+
+/* SCROLL REVEAL */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .stats { padding: 32px 24px; gap: 40px; flex-wrap: wrap; }
+  .section { padding: 60px 24px; }
+  .how-grid, .pricing-grid, .testi-grid { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr; }
+  .feat-card.wide { grid-column: span 1; }
+  footer { padding: 32px 24px; flex-direction: column; gap: 20px; text-align: center; }
+  .brands { padding: 40px 24px; }
+  .brands-row { gap: 32px; }
+  .cta-section { padding: 80px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Whale<span>Scale</span></div>
+  <div class="nav-links">
+    <a href="#how">Как работает</a>
+    <a href="#features">Возможности</a>
+    <a href="#pricing">Тарифы</a>
+    <a href="#contacts">Контакты</a>
+  </div>
+  <button class="nav-cta">Попробовать бесплатно</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    B2B White-label · Для IT-команд
+  </div>
+
+  <h1>
+    Геймификация
+    <span class="line2">роста</span>
+    <span class="line3">ваших разработчиков</span>
+  </h1>
+
+  <p class="hero-sub">
+    Прозрачный путь от Junior до Senior через XP, задачи и код-ревью. Сотрудники видят прогресс — менеджеры видят результат.
+  </p>
+
+  <div class="hero-actions">
+    <button class="btn-primary">Получить демо</button>
+    <button class="btn-secondary">Смотреть видео →</button>
+  </div>
+
+  <!-- PHONE -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-header">
+        <div class="phone-brand">T-Scale</div>
+        <div class="phone-avatar">ИП</div>
+      </div>
+
+      <div class="xp-ring-wrap">
+        <div class="xp-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle class="ring-bg" cx="70" cy="70" r="60"/>
+            <circle class="ring-fill" id="ringFill" cx="70" cy="70" r="60"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-label">Твой грейд</div>
+            <div class="ring-grade">Middle</div>
+            <div class="ring-xp">740 XP</div>
+          </div>
+        </div>
+        <div class="xp-progress-label">16% до <span>Senior</span> · ещё 1 260 XP</div>
+      </div>
+
+      <div class="phone-section-title">
+        Активные задачи
+        <a href="#">Все</a>
+      </div>
+
+      <div class="task-item">
+        <div class="task-left">
+          <div class="task-tag">Core-API</div>
+          <div class="task-name">Кэширование в API клиенте</div>
+          <div class="task-deadline urgent">⏰ завтра</div>
+        </div>
+        <div class="task-xp">+100</div>
+      </div>
+
+      <div class="task-item">
+        <div class="task-left">
+          <div class="task-tag">Import</div>
+          <div class="task-name">Дубли при импорте CSV</div>
+          <div class="task-deadline ok">⏱ 3 дня</div>
+        </div>
+        <div class="task-xp">+60</div>
+      </div>
+
+      <div class="task-item">
+        <div class="task-left">
+          <div class="task-tag">Scoring</div>
+          <div class="task-name">Тесты модуля scoring</div>
+          <div class="task-deadline ok">⏱ 5 дней</div>
+        </div>
+        <div class="task-xp">+80</div>
+      </div>
+    </div>
+    <div class="phone-glow"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num"><span class="accent">3×</span></div>
+    <div class="stat-label">рост вовлечённости команды</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">-40%</div>
+    <div class="stat-label">субъективность в повышениях</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num"><span class="accent">2</span> нед</div>
+    <div class="stat-label">до запуска в вашем бренде</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">0</div>
+    <div class="stat-label">конкурентов на рынке РФ</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="reveal">
+    <div class="section-eyebrow">Как это работает</div>
+    <h2>Три шага до<br>прозрачного роста</h2>
+    <p class="section-sub">Менеджер создаёт задачи, система считает XP, сотрудник видит путь к повышению — без совещаний и субъективных оценок.</p>
+  </div>
+
+  <div class="how-grid reveal">
+    <div class="how-card">
+      <div class="how-num">1</div>
+      <div class="how-icon ic-purple">📋</div>
+      <div class="how-title">Текущий статус</div>
+      <div class="how-desc">Сотрудник видит свой грейд, XP-кольцо прогресса и сколько осталось до следующего уровня. Каждый день — чёткий ориентир.</div>
+    </div>
+    <div class="how-card">
+      <div class="how-num">2</div>
+      <div class="how-icon ic-green">📊</div>
+      <div class="how-title">Сводка недели</div>
+      <div class="how-desc">XP за 7 дней, число закрытых задач, качество ревью. Менеджер видит вклад каждого без лишних встреч и отчётов.</div>
+    </div>
+    <div class="how-card">
+      <div class="how-num">3</div>
+      <div class="how-icon ic-mixed">⚡</div>
+      <div class="how-title">Задачи и XP</div>
+      <div class="how-desc">Каждая задача имеет вес в XP. Сдал досрочно — больше XP. Отличный PR — множитель. Итог виден сразу, без догадок.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="reveal">
+    <div class="section-eyebrow">Возможности</div>
+    <h2>Всё что нужно<br>менеджеру и команде</h2>
+    <p class="section-sub">Геймификация, прозрачность и white-label — в одном продукте.</p>
+  </div>
+
+  <div class="features-grid reveal">
+    <div class="feat-card">
+      <span class="feat-icon">🎮</span>
+      <div class="feat-title">XP-механика</div>
+      <div class="feat-desc">Базовый XP за задачу умножается на коэффициент дедлайна и оценку ревью. Итог — честная, прозрачная цифра.</div>
+      <div class="feat-glow" style="background: radial-gradient(circle, rgba(155,109,255,0.15) 0%, transparent 70%);"></div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔍</span>
+      <div class="feat-title">Код-ревью в XP</div>
+      <div class="feat-desc">Approved → ×1.2 · Needs work → ×0.8 · Rejected → ×0.5. Качество кода напрямую влияет на рост сотрудника.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📈</span>
+      <div class="feat-title">Дашборд менеджера</div>
+      <div class="feat-desc">Видите кто готов к повышению, кто застрял, и почему. Аналитика без Excel и субъективных суждений.</div>
+    </div>
+    <div class="feat-card wide">
+      <span class="feat-icon">🏢</span>
+      <div class="feat-title">White-label под ваш бренд</div>
+      <div class="feat-desc">Логотип, цвета, название, поддомен — всё ваше. Т-Scale, СберСтатус, АльфаПрофиль. Изолированный инстанс для каждого клиента. Сотрудники видят продукт компании, а не «ещё один SaaS».</div>
+      <div class="feat-glow" style="background: radial-gradient(circle, rgba(61,255,160,0.12) 0%, transparent 70%); bottom: -60px; right: -60px; width: 240px; height: 240px;"></div>
+    </div>
+  </div>
+
+  <!-- FORMULA -->
+  <div class="formula-card reveal" style="margin-top: 16px;">
+    <div class="formula-title">Формула XP</div>
+    <div class="formula-eq">
+      <span class="var">XP_итог</span>
+      <span class="op">=</span>
+      <span class="op">(</span>
+      <span class="var">XP_base</span>
+      <span class="op">×</span>
+      <span class="var">к_срок</span>
+      <span class="op">)</span>
+      <span class="op">×</span>
+      <span class="var">к_ревью</span>
+      <span class="op">+</span>
+      <span class="var">бонус_PR</span>
+      <span class="op">+</span>
+      <span class="var">бонус_ревьюер</span>
+    </div>
+    <div class="formula-example">
+      Пример: задача 100 XP · сдана досрочно ×1.3 · Approved ×1.2 · 1 правка +30<br>
+      → 100 × 1.3 × 1.2 + 30 = <strong>186 XP</strong>
+    </div>
+  </div>
+</section>
+
+<!-- BRANDS -->
+<div class="brands reveal">
+  <div class="brands-label">Примеры white-label инсталляций</div>
+  <div class="brands-row">
+    <div class="brand-name">Т<span class="suf">-Scale</span></div>
+    <div class="brand-name">Сбер<span class="suf">Статус</span></div>
+    <div class="brand-name">Альфа<span class="suf">Профиль</span></div>
+    <div class="brand-name">Яндекс<span class="suf">Грейд</span></div>
+    <div class="brand-name">VK<span class="suf">Track</span></div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="reveal">
+    <div class="section-eyebrow">Тарифы</div>
+    <h2>Дешевле чем<br>разработать самим</h2>
+    <p class="section-sub">Собственная разработка аналогичного трекера обходится от 3 млн ₽. WhaleScale окупается за 2–4 месяца.</p>
+  </div>
+
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <div class="price-tier">Startup</div>
+      <div class="price-who">1–30 сотрудников</div>
+      <div class="price-amount">5 000 ₽</div>
+      <div class="price-seat">+ 900 ₽ / seat / мес</div>
+      <div class="price-divider"></div>
+      <div class="price-feature">Личный кабинет сотрудника</div>
+      <div class="price-feature">Панель менеджера</div>
+      <div class="price-feature">3 грейда (Jr/Mid/Sr)</div>
+      <div class="price-feature">Базовый white-label</div>
+      <div class="price-feature dim">GitHub / GitLab интеграция</div>
+      <div class="price-feature dim">Кастомные грейды</div>
+      <button class="price-btn secondary">Начать →</button>
+    </div>
+
+    <div class="price-card featured">
+      <div class="price-rec">Популярный</div>
+      <div class="price-tier">Business</div>
+      <div class="price-who">31–150 сотрудников</div>
+      <div class="price-amount">5 000 ₽</div>
+      <div class="price-seat">+ 600 ₽ / seat / мес</div>
+      <div class="price-divider"></div>
+      <div class="price-feature">Всё из Startup</div>
+      <div class="price-feature">GitHub / GitLab API</div>
+      <div class="price-feature">Расширенная аналитика</div>
+      <div class="price-feature">Приоритетная поддержка</div>
+      <div class="price-feature">SLA 99.9%</div>
+      <div class="price-feature dim">On-premise деплой</div>
+      <button class="price-btn primary">Получить демо →</button>
+    </div>
+
+    <div class="price-card">
+      <div class="price-tier">Enterprise</div>
+      <div class="price-who">151–2000+ сотрудников</div>
+      <div class="price-amount">5 000 ₽</div>
+      <div class="price-seat">+ 350 ₽ / seat / мес</div>
+      <div class="price-divider"></div>
+      <div class="price-feature">Всё из Business</div>
+      <div class="price-feature">Кастомные грейды (L1–L6)</div>
+      <div class="price-feature">On-premise деплой</div>
+      <div class="price-feature">Выделенный менеджер</div>
+      <div class="price-feature">Кастомные интеграции</div>
+      <div class="price-feature">Индивидуальный SLA</div>
+      <button class="price-btn secondary">Обсудить →</button>
+    </div>
+  </div>
+</section>
+
+<!-- POV -->
+<section class="section">
+  <div class="reveal">
+    <div class="section-eyebrow">Точка зрения</div>
+    <h2>Почему это<br>важно сейчас</h2>
+  </div>
+
+  <div class="testi-grid reveal">
+    <div class="testi-card">
+      <div class="testi-text">«Менеджерам нужен инструмент наглядно и объективно отслеживать прогресс каждого сотрудника, чтобы справедливо повышать людей и поддерживать мотивацию команды.»</div>
+      <div class="testi-name">Проблема рынка</div>
+      <div class="testi-role">Оценка результатов часто субъективна</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-text">«Сотрудник должен видеть за что именно начислен каждый XP. Обратная связь раз в квартал — это поздно. Нужно каждый день, в реальном времени.»</div>
+      <div class="testi-name">Наш ответ</div>
+      <div class="testi-role">Прозрачность вместо субъективности</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-text">«Западные аналоги — Lattice, Leapsome, 15Five — не работают с РФ, не имеют white-label и не заточены под IT-специфику. Мы закрываем этот пробел.»</div>
+      <div class="testi-name">Конкурентная позиция</div>
+      <div class="testi-role">Единственный продукт на рынке РФ</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contacts">
+  <div class="cta-orb"></div>
+  <div class="section-eyebrow reveal">Начать прямо сейчас</div>
+  <h2 class="reveal">Запустите WhaleScale<br>в вашем бренде</h2>
+  <p class="section-sub reveal">2 недели до готового продукта под вашим логотипом. Без скрытых платежей. С поддержкой на русском.</p>
+  <div class="hero-actions reveal">
+    <button class="btn-primary">Получить демо →</button>
+    <button class="btn-secondary">Написать нам</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Whale<span>Scale</span></div>
+  <div class="footer-links">
+    <a href="#">Продукт</a>
+    <a href="#">Тарифы</a>
+    <a href="#">Документация</a>
+    <a href="#">Политика</a>
+  </div>
+  <div class="footer-copy">© 2026 WhaleScale. Все права защищены.</div>
+</footer>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Animate XP ring on load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('ringFill').style.strokeDashoffset = '323'; // 16% of 376
+  }, 600);
+});
+</script>
+</body>
+</html>
